@@ -1,0 +1,13 @@
+.TH TTY-TEE 1 "version 1.0" "November 2026"
+.SH NAME
+tty-tee \- run child process with tty and duplicate output
+.SH SYNOPSIS
+tty-tee [command...] > log-file
+.SH DESCRIPTION
+tty-tee runs a child process with a pseudo-terminal and writes the console output to both stdout and stderr. The purpose is to be able to capture the output of an interactive session. Use IO redirection to capture either stdout or stderr to a file.
+.SH OPTIONS
+Pass the command line to execute as a child process.
+.SH SEE ALSO
+https://github.com/rhubarb-geek-nz/tty-tee
+.SH AUTHOR
+Roger Brown (rhubarb-geek-nz@users.sourceforge.net)
