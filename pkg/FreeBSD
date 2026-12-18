@@ -1,0 +1,61 @@
+#!/bin/sh -e
+#
+#  Copyright 2026, Roger Brown
+#
+#  This file is part of rhubarb-geek-nz/tty-tee.
+#
+#  This program is free software: you can redistribute it and/or modify it
+#  under the terms of the GNU General Public License as published by the
+#  Free Software Foundation, either version 3 of the License, or (at your
+#  option) any later version.
+# 
+#  This program is distributed in the hope that it will be useful, but WITHOUT
+#  ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+#  FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for
+#  more details.
+#
+#  You should have received a copy of the GNU General Public License
+#  along with this program.  If not, see <http://www.gnu.org/licenses/>
+#
+
+VERSION=$(git log --oneline | wc -l | bc)
+MAJVERS=1
+MINVERS=$(echo $VERSION / 256 | bc)
+BLDVERS=$(echo $VERSION % 256 | bc)
+PWD=$(pwd)
+
+VERSION="$MAJVERS.$MINVERS.$BLDVERS"
+PKGNAME=tty-tee
+
+cleanup()
+{
+	rm -rf root MANIFEST PLIST
+}
+
+trap cleanup 0
+
+cleanup
+
+mkdir -p root/usr/bin root/usr/share/man/man1
+
+cp tty-tee root/usr/bin
+strip root/usr/bin/tty-tee
+gzip < tty-tee.1 > root/usr/share/man/man1/tty-tee.1.gz
+
+cat > MANIFEST <<EOF
+name $PKGNAME
+version $VERSION
+desc "Run child process with pseudo-terminal and duplicate output on stdout and stderr"
+www https://github.com/rhubarb-geek-nz/tty-tee
+origin sysutils/tty-tee
+comment tty log tool
+maintainer rhubarb-geek-nz@users.sourceforge.net
+prefix /usr
+EOF
+
+cat > PLIST <<EOF
+bin/tty-tee
+share/man/man1/tty-tee.1.gz
+EOF
+
+pkg create -M MANIFEST -o . -r root -v -p PLIST

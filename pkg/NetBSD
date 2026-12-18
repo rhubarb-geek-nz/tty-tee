@@ -1,0 +1,65 @@
+#!/bin/sh -e
+#
+#  Copyright 2026, Roger Brown
+#
+#  This file is part of rhubarb-geek-nz/tty-tee.
+#
+#  This program is free software: you can redistribute it and/or modify it
+#  under the terms of the GNU General Public License as published by the
+#  Free Software Foundation, either version 3 of the License, or (at your
+#  option) any later version.
+# 
+#  This program is distributed in the hope that it will be useful, but WITHOUT
+#  ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+#  FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for
+#  more details.
+#
+#  You should have received a copy of the GNU General Public License
+#  along with this program.  If not, see <http://www.gnu.org/licenses/>
+#
+
+VERSION=$(git log --oneline | wc -l | bc)
+MAJVERS=1
+MINVERS=$(echo $VERSION / 256 | bc)
+BLDVERS=$(echo $VERSION % 256 | bc)
+PWD=$(pwd)
+
+VERSION="$MAJVERS.$MINVERS.$BLDVERS"
+PKGNAME="tty-tee-$VERSION.tgz"
+
+cleanup()
+{
+	rm -rf root meta
+}
+
+trap cleanup 0
+
+cleanup
+
+mkdir -p root/usr/bin root/usr/share/man/man1 meta
+
+cp tty-tee root/usr/bin
+strip root/usr/bin/tty-tee
+cp tty-tee.1 root/usr/share/man/man1
+
+(
+	echo HOMEPAGE=https://github.com/rhubarb-geek-nz/tty-tee
+	echo MACHINE_ARCH=$(uname -p)
+	echo OPSYS=$(uname -s)
+	echo OS_VERSION=$(uname -r)
+	echo PKGTOOLS_VERSION=$(pkg_info -V)
+) > meta/BUILD_INFO
+
+cat > meta/CONTENTS << EOF
+@name tty-tee-$VERSION
+usr/bin/tty-tee
+usr/share/man/man1/tty-tee.1
+EOF
+
+echo "tty log tool" >"meta/COMMENT"
+
+cat >"meta/DESC" <<EOF
+Run child process with pseudo-terminal and duplicate output on stdout and stderr
+EOF
+
+pkg_create -v -B meta/BUILD_INFO -c meta/COMMENT -g wheel -u root -d meta/DESC -I / -f meta/CONTENTS -p root -F gzip "$PKGNAME"

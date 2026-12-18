@@ -1,0 +1,45 @@
+#!/bin/sh -e
+#
+#  Copyright 2026, Roger Brown
+#
+#  This file is part of rhubarb-geek-nz/tty-tee.
+#
+#  This program is free software: you can redistribute it and/or modify it
+#  under the terms of the GNU General Public License as published by the
+#  Free Software Foundation, either version 3 of the License, or (at your
+#  option) any later version.
+# 
+#  This program is distributed in the hope that it will be useful, but WITHOUT
+#  ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+#  FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for
+#  more details.
+#
+#  You should have received a copy of the GNU General Public License
+#  along with this program.  If not, see <http://www.gnu.org/licenses/>
+#
+
+VERSION=$(git log --oneline | wc -l | bc)
+MAJVERS=1
+MINVERS=$(echo $VERSION / 256 | bc)
+BLDVERS=$(echo $VERSION % 256 | bc)
+PWD=$(pwd)
+
+VERSION="$MAJVERS.$MINVERS.$BLDVERS"
+PKGNAME="tty-tee-$VERSION"
+
+cleanup()
+{
+	rm -rf bom	
+}
+
+trap cleanup 0
+
+cleanup
+
+umask 022
+
+mkdir -p bom/bin bom/share/man/man1
+cp tty-tee bom/bin
+codesign --sign "Developer ID Application: $APPLE_DEVELOPER" bom/bin/tty-tee
+gzip < tty-tee.1 > bom/share/man/man1/tty-tee.1.gz
+pkgbuild --root bom --identifier nz.geek.rhubarb.tty-tee --version "$VERSION" --install-location /usr/local --sign "Developer ID Installer: $APPLE_DEVELOPER" "$PKGNAME.pkg"

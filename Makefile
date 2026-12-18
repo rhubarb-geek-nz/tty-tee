@@ -25,6 +25,9 @@ test: $(APPNAME)
 	tty
 	./$(APPNAME) tty
 
+dist: $(APPNAME)
+	pkg/$$(uname)
+
 $(APPNAME): $(APPNAME).c config.h
 	$(CC) $(CFLAGS) -I. -DHAVE_CONFIG_H $(APPNAME).c -o $@
 
@@ -32,4 +35,4 @@ config.h: configure
 	CFLAGS="$(CFLAGS)" ./configure
 
 clean:
-	rm -rf $(APPNAME) config.h
+	rm -rf $(APPNAME) config.h *.pkg *.rpm *.deb *.tgz

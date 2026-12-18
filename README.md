@@ -13,12 +13,20 @@ $ tty-tee vi file.txt 2>vi.log
 ## Build
 Build with
 
+### Linux
+
 ```
 $ make CFLAGS="-Wall -Werror -D_XOPEN_SOURCE=600 -D_DEFAULT_SOURCE"
 ```
 
-or
+### BSD
 
 ```
 $ make CFLAGS="-Wall -Werror -D__BSD_VISIBLE"
+```
+
+### macOS
+
+```
+$ make CFLAGS="-Wall -Werror -arch arm64 -arch x86_64"
 ```
